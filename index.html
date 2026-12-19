@@ -107,7 +107,6 @@
           <span class="join-label">官方网站</span>
           <code class="join-value">{website_url}</code>
         </div>
-        <!-- 游玩反馈 -->
         <div class="join-item">
           <span class="join-label">游玩反馈</span>
           <code class="join-value">
@@ -115,7 +114,6 @@
             <a class="join-btn" href="https://qm.qq.com/q/HrwzBTahis" target="_blank" rel="noopener">加入反馈</a>
           </code>
         </div>
-        <!-- 奖励总览 -->
         <div class="join-item">
           <span class="join-label">奖励总览</span>
           <code class="join-value">
@@ -147,6 +145,7 @@
 
       <div class="announce-body" id="announceList"></div>
 
+      <!-- 登录：默认隐藏，点管理公告后在原弹窗内切换出来 -->
       <div id="announceLogin" hidden>
         <div class="login-row">
           <label>用户名</label>
@@ -166,6 +165,7 @@
         <p class="login-err" id="loginErr" hidden></p>
       </div>
 
+      <!-- 发布/编辑：登录后显示 -->
       <div id="announceEditor" hidden>
         <div class="login-row">
           <label>公告标题</label>
