@@ -2,7 +2,7 @@
   "use strict";
 
   var WORKER_URL = "https://announce.minimal-mc.cc.cd";
-
+  
   var modal = document.getElementById("announceModal");
   var openBtn = document.getElementById("announceBtn");
   var closeBtn = document.getElementById("announceClose");
