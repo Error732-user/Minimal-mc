@@ -7,7 +7,7 @@
 (function () {
   "use strict";
 
-  var PING_URL = "https://api.mcsrvstat.us/3/play.simpfun.cn:25885";
+  var PING_URL = "https://patient-poetry-1c8a.2456308376.workers.dev";
   var REFRESH_MS = 5000;
   var TICK_MS = 1000;
 
