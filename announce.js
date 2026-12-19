@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var WORKER_URL = "https://calm-dawn-1816.2456308376.workers.dev";
+  var WORKER_URL = "https://announce.minimal-mc.cc.cd";
 
   var modal = document.getElementById("announceModal");
   var openBtn = document.getElementById("announceBtn");
