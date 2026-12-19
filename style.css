@@ -179,6 +179,10 @@ a:hover { text-decoration: underline; }
 .stat-value b { font-weight: 700; }
 .stat-value i { font-style: normal; color: #5f7285; margin: 0 4px; font-size: .7em; }
 
+/* 在线 / 离线状态颜色 */
+.stat-value.status-online { color: #6ee7b7; }
+.stat-value.status-offline { color: #ff7b72; }
+
 .stat-sub { font-size: 11px; color: #6f8194; }
 
 .stat-time { font-size: 12px; color: #6f8194; margin: 18px 0 0; }
