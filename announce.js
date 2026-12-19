@@ -216,16 +216,20 @@
       password: sessionStorage.getItem("adminPass"),
       announcement: { id: editingId, title: title, content: content },
     };
-    apiAdmin(payload).then(function (r) {
-      if (!r.ok) throw new Error();
-      annTitle.value = "";
-      annContent.value = "";
-      editingId = null;
-      saveBtn.textContent = "发布公告";
-      loadAnnouncements();
-    }).catch(function () {
-      alert("操作失败，请重新登录");
-    });
+    apiAdmin(payload)
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error();
+        annTitle.value = "";
+        annContent.value = "";
+        editingId = null;
+        saveBtn.textContent = "发布公告";
+        if (Array.isArray(res.list)) renderList(res.list);
+        loadAnnouncements();
+      })
+      .catch(function () {
+        alert("操作失败，请重新登录");
+      });
   });
 
   cancelEdit.addEventListener("click", function () {
@@ -253,11 +257,15 @@
       username: sessionStorage.getItem("adminUser"),
       password: sessionStorage.getItem("adminPass"),
       announcement: { id: id },
-    }).then(function (r) {
-      if (!r.ok) throw new Error();
-      loadAnnouncements();
-    }).catch(function () {
-      alert("删除失败，请重新登录");
-    });
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error();
+        if (Array.isArray(res.list)) renderList(res.list);
+        loadAnnouncements();
+      })
+      .catch(function () {
+        alert("删除失败，请重新登录");
+      });
   }
 })();
