@@ -1,9 +1,9 @@
 {
   "server_name": "极简",
   "custom_english": "Minimal",
-  "motd": "你的 MOTD",
-  "custom_notice": "你的公告",
-  "custom_welcome": "欢迎来到极简",
+  "motd": "极简 · Minimal — 生存 养老 PVP 生电，欢迎来玩！",
+  "custom_notice": "公益运营，长期开放，欢迎加入 QQ 群 1056457654",
+  "custom_welcome": "欢迎来到极简，进服前请先阅读群公告。",
   "mc_address": "minimal.abrdns.com",
   "custom_version": "1.21.11",
   "custom_qq-group": "1056457654",
