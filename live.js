@@ -1,55 +1,29 @@
-/* ============================================================
-   「极简 / Minimal」公益服 实时刷新脚本
-   ------------------------------------------------------------
-   - 每 1 秒拉一次 /api/status，刷新所有带 data-live 的元素
-   - 日期时间每秒本地走字（用服务器时间戳对齐，不依赖请求）
-   - 关闭 api-enabled 时静默失败，页面保留服务端渲染的数据
-   ============================================================ */
+/* 「极简 / Minimal」公益服 实时刷新脚本（GitHub Pages 静态版）
+   - 固定变量：data.json
+   - 在线人数/列表：外部 SLP Ping（api.mcsrvstat.us）
+   - 历史玩家：stats.json（群机器人更新）
+   - 时间：本地 new Date()
+*/
 (function () {
   "use strict";
 
-  var REFRESH_MS = 1000;            // 接口刷新间隔：1 秒
-  var TICK_MS = 1000;               // 时钟刷新间隔：1 秒
+  var PING_URL = "https://api.mcsrvstat.us/3/play.simpfun.cn:25885";
+  var REFRESH_MS = 5000;
+  var TICK_MS = 1000;
 
-  var serverTs = null;              // 最近一次拿到的服务器时间戳
-  var localAtSync = 0;              // 拿到时间戳时的本地时间
-
-  /* ---------- 通用：给所有 data-live="key" 赋值 ---------- */
   function setText(key, value) {
     var nodes = document.querySelectorAll('[data-live="' + key + '"]');
-    for (var i = 0; i < nodes.length; i++) {
-      nodes[i].textContent = value;
-    }
-  }
-
-  /* ---------- 运行时间格式化 ---------- */
-  function formatUptime(totalSeconds) {
-    var days = Math.floor(totalSeconds / 86400);
-    var hours = Math.floor((totalSeconds % 86400) / 3600);
-    var minutes = Math.floor((totalSeconds % 3600) / 60);
-    var seconds = totalSeconds % 60;
-    if (days > 0) return days + "天" + hours + "小时" + minutes + "分" + seconds + "秒";
-    if (hours > 0) return hours + "小时" + minutes + "分" + seconds + "秒";
-    if (minutes > 0) return minutes + "分" + seconds + "秒";
-    return seconds + "秒";
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = value;
   }
 
   function pad(n) { return n < 10 ? "0" + n : "" + n; }
 
-  /* ---------- 日期时间：每秒走一格 ---------- */
   function tickClock() {
-    var now;
-    if (serverTs !== null) {
-      // 用服务器时间戳 + 本地流逝时间，既准又不会等请求
-      now = new Date(serverTs + (Date.now() - localAtSync));
-    } else {
-      now = new Date();
-    }
+    var now = new Date();
     setText("date", now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()));
     setText("time", pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()));
   }
 
-  /* ---------- 在线玩家列表 ---------- */
   function renderPlayers(players) {
     var list = document.getElementById("player-list");
     var empty = document.getElementById("player-empty");
@@ -61,59 +35,72 @@
     }
     if (empty) empty.hidden = true;
     for (var i = 0; i < players.length; i++) {
-      var item = document.createElement("li");
-      item.textContent = players[i];
-      list.appendChild(item);
+      var li = document.createElement("li");
+      li.textContent = players[i];
+      list.appendChild(li);
     }
   }
 
-  /* ---------- 应用接口数据 ---------- */
-  function applyStatus(data) {
-    if (!data) return;
-
-    // 服务器时间
-    if (typeof data.timestamp === "number") {
-      serverTs = data.timestamp;
-      localAtSync = Date.now();
-      tickClock();
+  // 替换 {var} 文本节点和属性里的占位符
+  function applyStatic(vars) {
+    if (!vars) return;
+    // 文本节点
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && node.nodeValue.indexOf("{") !== -1) {
+        node.nodeValue = node.nodeValue.replace(/\{([\w-]+)\}/g, function (m, k) {
+          return k in vars ? String(vars[k]) : m;
+        });
+      }
     }
-
-    // 人数与性能
-    setText("online", String(data.online));
-    setText("max", String(data.max));
-    setText("total", String(data.totalPlayers));
-    setText("tps", data.tps === null || data.tps === undefined ? "N/A" : Number(data.tps).toFixed(1));
-    setText("memory", String(data.memoryUsedMb));
-    setText("memory-max", String(data.memoryMaxMb));
-    setText("uptime", formatUptime(data.uptimeSeconds || 0));
-
-    // 服务器信息（接口有就刷新，没有就保持页面原样）
-    if (data.serverName !== undefined && data.serverName !== null) setText("server_name", String(data.serverName));
-    if (data.motd !== undefined && data.motd !== null) setText("motd", String(data.motd));
-    if (data.whitelist !== undefined && data.whitelist !== null) setText("whitelist", data.whitelist ? "开启" : "关闭");
-
-    renderPlayers(data.players);
+    // 属性里的占位符（href / title / content 等）
+    var els = document.querySelectorAll("*");
+    for (var i = 0; i < els.length; i++) {
+      var attrs = els[i].attributes;
+      for (var j = 0; j < attrs.length; j++) {
+        if (attrs[j].value && attrs[j].value.indexOf("{") !== -1) {
+          attrs[j].value = attrs[j].value.replace(/\{([\w-]+)\}/g, function (m, k) {
+            return k in vars ? String(vars[k]) : m;
+          });
+        }
+      }
+    }
+    // data-live 元素也先填一次固定值
+    Object.keys(vars).forEach(function (k) { setText(k, String(vars[k])); });
+    // 同步 title
+    if (vars.server_name) document.title = vars.server_name + " - Minimal 公益服";
   }
 
-  /* ---------- 拉取 ---------- */
-  function fetchStatus() {
-    if (!window.fetch) return;
-    fetch("/api/status", { headers: { "Accept": "application/json" } })
-      .then(function (response) {
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        return response.json();
-      })
-      .then(applyStatus)
-      .catch(function () {
-        // API 关闭或网络异常时静默处理，页面保留服务端渲染的数据
-      });
+  function loadStatic() {
+    return fetch("data.json").then(function (r) { return r.json(); }).then(applyStatic).catch(function () {});
   }
 
-  fetchStatus();
+  function loadTotal() {
+    return fetch("stats.json").then(function (r) { return r.json(); }).then(function (d) {
+      if (d && typeof d.total_players === "number") setText("total", String(d.total_players));
+    }).catch(function () {});
+  }
+
+  function loadPing() {
+    return fetch(PING_URL).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d) return;
+      if (d.online !== undefined) setText("online", String(d.online));
+      if (d.max !== undefined) setText("max", String(d.max));
+      if (d.players && d.players.list) renderPlayers(d.players.list);
+      else renderPlayers([]);
+      if (d.motd && d.motd.clean) setText("motd", d.motd.clean.join(" "));
+    }).catch(function () {});
+  }
+
+  loadStatic();
+  loadTotal();
+  loadPing();
   tickClock();
 
   if (window.setInterval) {
-    window.setInterval(fetchStatus, REFRESH_MS);   // 数据：每秒
-    window.setInterval(tickClock, TICK_MS);        // 时钟：每秒
+    window.setInterval(loadPing, REFRESH_MS);
+    window.setInterval(loadTotal, REFRESH_MS);
+    window.setInterval(tickClock, TICK_MS);
   }
 })();
