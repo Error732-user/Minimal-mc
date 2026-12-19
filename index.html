@@ -1,16 +1,14 @@
 <!DOCTYPE html>
 <!--
   「极简 / Minimal」公益服 官网首页
-  页面里所有 {变量名} 都会在访问时被替换成实时数据，完整列表见 help.md
-  实时刷新逻辑在 live.js（每 5 秒拉一次 /api/status）
-  改完保存 → 刷新网页即可生效，不需要重启服务器
+  固定变量由 data.json 提供，实时数据由 live.js 更新
 //-->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{server_name} - Minimal 公益服</title>
-  <meta name="description" content="{motd}">
+  <title>极简 - Minimal 公益服</title>
+  <meta name="description" content="极简 · Minimal — 生存 养老 PVP 生电，欢迎来玩！">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -21,8 +19,8 @@
   <header class="topbar">
     <div class="brand">
       <span class="brand-dot"></span>
-      <span class="brand-name">{server_name}</span>
-      <span class="brand-en">{custom_english}</span>
+      <span class="brand-name">极简</span>
+      <span class="brand-en">Minimal</span>
     </div>
     <nav class="topnav">
       <a href="#status">服务器状态</a>
@@ -37,14 +35,14 @@
     <!-- ================= Hero ================= -->
     <section class="hero card">
       <p class="hero-tag">公益服务器 · 免费游玩</p>
-      <h1 class="hero-title" data-live="server_name">{server_name}</h1>
-      <p class="hero-motd" data-live="motd">{motd}</p>
+      <h1 class="hero-title" data-live="server_name">极简</h1>
+      <p class="hero-motd" data-live="motd">极简 · Minimal — 生存 养老 PVP 生电，欢迎来玩！</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#join">立即加入</a>
         <a class="btn btn-ghost" href="#status">查看状态</a>
         <a class="btn btn-ghost" href="rewards.html">🎁 奖励总览</a>
       </div>
-      <p class="hero-note">{custom_notice}</p>
+      <p class="hero-note">公益运营，长期开放，欢迎加入 QQ 群 1056457654</p>
     </section>
 
     <!-- ================= 状态 ================= -->
@@ -55,69 +53,59 @@
       <div class="stat-grid">
         <div class="stat">
           <span class="stat-label">当前在线</span>
-          <span class="stat-value accent"><b data-live="online">{online_players}</b><i>/</i><span data-live="max">{max_players}</span></span>
+          <span class="stat-value accent"><b data-live="online">-</b><i>/</i><span data-live="max">-</span></span>
           <span class="stat-sub">在线 / 上限</span>
         </div>
         <div class="stat">
           <span class="stat-label">历史玩家</span>
-          <span class="stat-value" data-live="total">{total_players}</span>
+          <span class="stat-value" data-live="total">-</span>
           <span class="stat-sub">进过服的玩家总数</span>
         </div>
         <div class="stat">
-          <span class="stat-label">服务器 TPS</span>
-          <span class="stat-value" data-live="tps">{tps}</span>
-          <span class="stat-sub">越高越流畅</span>
-        </div>
-        <div class="stat">
           <span class="stat-label">当前时间</span>
-          <span class="stat-value small" data-live="time">{time}</span>
-          <span class="stat-sub"><span data-live="date">{date}</span></span>
-        </div>
-        <div class="stat">
-          <span class="stat-label">内存占用</span>
-          <span class="stat-value small"><b data-live="memory">{memory_used_mb}</b><i>/</i><span data-live="memory-max">{memory_max_mb}</span> MB</span>
-          <span class="stat-sub">已用 / 最大</span>
+          <span class="stat-value small" data-live="time">--:--:--</span>
+          <span class="stat-sub"><span data-live="date">----/--/--</span></span>
         </div>
         <div class="stat">
           <span class="stat-label">服务端版本</span>
-          <span class="stat-value small">{custom_version}</span>
-          <span class="stat-sub">白名单：<b data-live="whitelist">{whitelist}</b></span>
+          <span class="stat-value small">1.21.11</span>
+          <span class="stat-sub">白名单：<b data-live="whitelist">关闭</b></span>
         </div>
       </div>
 
-      <p class="stat-time">网页地址 <a href="{website_url}">{website_url}</a></p>
+      <p class="stat-time">网页地址 <a href="https://minimal.abrdns.com/">https://minimal.abrdns.com/</a></p>
     </section>
 
     <!-- ================= 玩家 ================= -->
     <section class="card" id="players">
       <h2 class="section-title">在线玩家</h2>
       <p class="section-desc">当前在服务器里的冒险者们。</p>
-      <ul class="player-list" id="player-list">{player_list}</ul>
+      <ul class="player-list" id="player-list"></ul>
       <p class="player-empty" id="player-empty" hidden>现在还没有人在线，来做第一个吧。</p>
-      <p class="player-total">历史玩家总数：<b data-live="total">{total_players}</b> 人</p>
+      <p class="player-total">历史玩家总数：<b data-live="total">-</b> 人</p>
     </section>
 
     <!-- ================= 加入 ================= -->
     <section class="card" id="join">
       <h2 class="section-title">加入我们</h2>
-      <p class="section-desc">{custom_welcome}</p>
+      <p class="section-desc">欢迎来到极简</p>
 
       <div class="join-grid">
         <div class="join-item">
           <span class="join-label">Minecraft 服务器地址</span>
-          <code class="join-value">{mc_address}</code>
+          <code class="join-value">minimal.abrdns.com</code>
         </div>
         <div class="join-item">
           <span class="join-label">游戏版本</span>
-          <code class="join-value">{custom_version}<a class="join-btn" href="download.html">客户端下载</a></code>
+          <code class="join-value">1.21.11<a class="join-btn" href="download.html">客户端下载</a></code>
         </div>
         <div class="join-item">
           <span class="join-label">QQ 交流群</span>
-          <code class="join-value">{custom_qq-group}<a class="join-btn" href="https://qm.qq.com/q/ZgFp8s8foQ" target="_blank" rel="noopener">点击入群</a></code>
+          <code class="join-value">1056457654<a class="join-btn" href="https://qm.qq.com/q/ZgFp8s8foQ" target="_blank" rel="noopener">点击入群</a></code>
         </div>
         <div class="join-item">
           <span class="join-label">官方网站</span>
-          <code class="join-value">{website_url}</code>
+          <code class="join-value">https://minimal.abrdns.com/</code>
         </div>
         <!-- 游玩反馈 -->
         <div class="join-item">
@@ -141,7 +129,7 @@
     </section>
 
     <footer class="page-footer">
-      <p>{server_name} · {custom_english} —— 公益运营</p>
+      <p>极简 · Minimal —— 公益运营</p>
       <p>感谢所有技术员的支持</p>
     </footer>
   </main>
