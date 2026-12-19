@@ -75,7 +75,12 @@
       if (!res || res.code !== 200 || !res.data) return;
       var d = res.data;
 
-      setText("server-status", d.status ? "在线" : "离线");
+      var statusNodes = document.querySelectorAll('[data-live="server-status"]');
+      for (var s = 0; s < statusNodes.length; s++) {
+        statusNodes[s].textContent = d.status ? "在线" : "离线";
+        statusNodes[s].classList.toggle("status-online", !!d.status);
+        statusNodes[s].classList.toggle("status-offline", !d.status);
+      }
 
       if (d.players !== undefined) setText("online_players", String(d.players));
       if (d.max_players !== undefined) setText("max_players", String(d.max_players));
