@@ -1,7 +1,6 @@
 /* 「极简 / Minimal」公益服 实时刷新脚本（GitHub Pages 静态版）
    - 固定变量：data.json
-   - 在线人数/列表：外部 SLP Ping（api.mcsrvstat.us）
-   - 历史玩家：stats.json（群机器人更新）
+   - 在线人数/列表/状态：Cloudflare Worker 代理 SLP Ping
    - 时间：本地 new Date()
 */
 (function () {
@@ -44,7 +43,6 @@
   // 替换 {var} 文本节点和属性里的占位符
   function applyStatic(vars) {
     if (!vars) return;
-    // 文本节点
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
     var node;
     while ((node = walker.nextNode())) {
@@ -54,7 +52,6 @@
         });
       }
     }
-    // 属性里的占位符（href / title / content 等）
     var els = document.querySelectorAll("*");
     for (var i = 0; i < els.length; i++) {
       var attrs = els[i].attributes;
@@ -66,41 +63,35 @@
         }
       }
     }
-    // data-live 元素也先填一次固定值
     Object.keys(vars).forEach(function (k) { setText(k, String(vars[k])); });
-    // 同步 title
-    if (vars.server_name) document.title = vars.server_name + " - Minimal 公益服";
+    if (vars.server_name) document.title = vars.server_name + " · Minimal 公益服";
   }
 
   function loadStatic() {
-    return fetch("data.json").then(function (r) { return r.json(); }).then(applyStatic).catch(function () {});
-  }
-
-  function loadTotal() {
-    return fetch("stats.json").then(function (r) { return r.json(); }).then(function (d) {
-      if (d && typeof d.total_players === "number") setText("total", String(d.total_players));
-    }).catch(function () {});
+    return fetch("data.json?v=" + Date.now()).then(function (r) { return r.json(); }).then(applyStatic).catch(function () {});
   }
 
   function loadPing() {
-    return fetch(PING_URL).then(function (r) { return r.json(); }).then(function (d) {
+    return fetch(PING_URL + "?v=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
       if (!d) return;
-      if (d.online !== undefined) setText("online", String(d.online));
-      if (d.max !== undefined) setText("max", String(d.max));
-      if (d.players && d.players.list) renderPlayers(d.players.list);
-      else renderPlayers([]);
+      setText("server-status", d.online ? "在线" : "离线");
+      if (d.players) {
+        setText("online", String(d.players.online));
+        setText("max", String(d.players.max));
+        renderPlayers((d.players.list || []).map(function (p) { return p.name; }));
+      } else {
+        renderPlayers([]);
+      }
       if (d.motd && d.motd.clean) setText("motd", d.motd.clean.join(" "));
     }).catch(function () {});
   }
 
   loadStatic();
-  loadTotal();
   loadPing();
   tickClock();
 
   if (window.setInterval) {
     window.setInterval(loadPing, REFRESH_MS);
-    window.setInterval(loadTotal, REFRESH_MS);
     window.setInterval(tickClock, TICK_MS);
   }
 })();
