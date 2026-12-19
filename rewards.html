@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<!--
+  「极简 / Minimal」公益服 奖励总览页
+  签到(LiteSignIn) + 礼包(DailyRewards) 全部奖励一览
+  静态页面，改完保存 → 刷新即可生效
+//-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>奖励总览 - {server_name}</title>
+  <meta name="description" content="签到与礼包奖励一览">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ---------- 奖励页专属 ---------- */
+    .table-wrap { overflow-x: auto; }
+    table.reward {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 640px;
+    }
+    table.reward th {
+      text-align: left;
+      padding: 10px 12px;
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(148, 172, 196, 0.16);
+      color: #9ee6ff;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    table.reward td {
+      padding: 9px 12px;
+      border: 1px solid rgba(148, 172, 196, 0.14);
+      background: rgba(12, 20, 28, 0.55);
+      color: #cbd8e4;
+    }
+    table.reward tr:hover td { background: rgba(56, 189, 248, 0.07); }
+    table.reward td.name { color: #e6eef5; font-weight: 600; white-space: nowrap; }
+    table.reward td.num {
+      color: #6ee7b7;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    table.reward td.num.pt { color: #7dd3fc; }
+    table.reward td.dash { text-align: center; color: #5f7285; }
+    table.reward td.trigger { font-size: 13px; color: #9fb0c0; }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      line-height: 1.6;
+      padding: 0 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .badge-vip {
+      background: rgba(255, 200, 87, 0.14);
+      border: 1px solid rgba(255, 200, 87, 0.45);
+      color: #ffd479;
+    }
+    .badge-hot {
+      background: rgba(61, 220, 151, 0.12);
+      border: 1px solid rgba(61, 220, 151, 0.45);
+      color: #6ee7b7;
+    }
+    .badge-cool {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #9ee6ff;
+    }
+
+    .tip-box {
+      background: rgba(255, 200, 87, 0.08);
+      border: 1px solid rgba(255, 200, 87, 0.30);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: #d8c9a8;
+      line-height: 1.9;
+    }
+    .tip-box b { color: #ffd479; }
+    .tip-box code {
+      font-family: Consolas, Menlo, monospace;
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px dashed rgba(56, 189, 248, 0.35);
+      border-radius: 6px;
+      padding: 1px 7px;
+      color: #9ee6ff;
+    }
+
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #9fb0c0; margin: -8px 0 18px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .dot.money { background: #6ee7b7; }
+    .dot.point { background: #7dd3fc; }
+
+    .back-home {
+      display: inline-block;
+      margin-bottom: 4px;
+      font-size: 13px;
+      color: #9fb0c0;
+    }
+    .back-home:hover { color: #7dd3fc; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">{server_name}</span>
+      <span class="brand-en">{custom_english}</span>
+    </div>
+    <nav class="topnav">
+      <a href="index.html#status">服务器状态</a>
+      <a href="index.html#players">在线玩家</a>
+      <a href="index.html#join">加入我们</a>
+    </nav>
+  </header>
+
+  <main class="page">
+
+    <section class="hero card">
+      <p class="hero-tag">奖励总览 · Rewards</p>
+      <h1 class="hero-title">签到 &amp; 礼包奖励</h1>
+      <p class="hero-motd">所有奖励一目了然，数值以游戏内实际发放为准。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#signin">签到奖励</a>
+        <a class="btn btn-ghost" href="#ontime">在线奖励</a>
+        <a class="btn btn-ghost" href="#dailyrewards">礼包奖励</a>
+        <a class="btn btn-ghost" href="index.html">返回首页</a>
+      </div>
+    </section>
+
+    <!-- ================= 签到 ================= -->
+    <section class="card" id="signin">
+      <h2 class="section-title">📋 每日签到奖励</h2>
+      <p class="section-desc">游戏内输入 <code>/signin</code> 打开签到面板。</p>
+
+      <div class="legend">
+        <span><i class="dot money"></i>极简币（金币）</span>
+        <span><i class="dot point"></i>点券</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="reward">
+          <thead>
+            <tr>
+              <th style="width:17%">档位</th>
+              <th style="width:9%">极简币</th>
+              <th style="width:9%">点券</th>
+              <th>物品奖励</th>
+              <th style="width:22%">触发条件</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="name">每日签到 <span class="badge badge-hot">基础</span></td>
+              <td class="num">20</td><td class="num pt">3</td>
+              <td>铁锭 x5 + 金锭 x2</td>
+              <td class="trigger">每天签到</td>
+            </tr>
+            <tr>
+              <td class="name">补签</td>
+              <td class="num">10</td><td class="num pt">2</td>
+              <td>钻石 x1 + 金锭 x3 + 铁锭 x6</td>
+              <td class="trigger">使用补签卡</td>
+            </tr>
+            <tr>
+              <td class="name">连续 3 天 <span class="badge badge-cool">覆盖每日</span></td>
+              <td class="num">50</td><td class="num pt">5</td>
+              <td>钻石 x2 + 金锭 x4</td>
+              <td class="trigger">连续签到满 3 天</td>
+            </tr>
+            <tr>
+              <td class="name">连续 7 天 <span class="badge badge-hot">推荐冲</span></td>
+              <td class="num">100</td><td class="num pt">10</td>
+              <td>钻石 x4 + <b style="color:#ffd479">附魔金苹果 x1</b></td>
+              <td class="trigger">连续签到满 7 天（额外叠加）</td>
+            </tr>
+            <tr>
+              <td class="name">周期连续 3 天</td>
+              <td class="num">30</td><td class="num pt">3</td>
+              <td>金苹果 x1</td>
+              <td class="trigger">之后每 3 天循环触发</td>
+            </tr>
+            <tr>
+              <td class="name">周日额外</td>
+              <td class="num">50</td><td class="num pt">5</td>
+              <td>金苹果 x2</td>
+              <td class="trigger">每周日叠加发放</td>
+            </tr>
+            <tr>
+              <td class="name">全服第 1 个签到</td>
+              <td class="num">40</td><td class="num pt">6</td>
+              <td>钻石 x2</td>
+              <td class="trigger">当日全服第一个签到</td>
+            </tr>
+            <tr>
+              <td class="name">每月连续 15 天</td>
+              <td class="num">40</td><td class="num pt">6</td>
+              <td>铁锭 x10 + 金锭 x4</td>
+              <td class="trigger">全年生效，覆盖每日奖励</td>
+            </tr>
+            <tr>
+              <td class="name">累计 100 次</td>
+              <td class="num">10000</td><td class="dash">—</td>
+              <td class="dash">—</td>
+              <td class="trigger">总签到满 100 次</td>
+            </tr>
+            <tr>
+              <td class="name">每 100 次循环</td>
+              <td class="num">5000</td><td class="dash">—</td>
+              <td class="dash">—</td>
+              <td class="trigger">之后每满 100 次发放</td>
+            </tr>
+            <tr>
+              <td class="name">每月累计 15 次</td>
+              <td class="num">1000</td><td class="dash">—</td>
+              <td class="dash">—</td>
+              <td class="trigger">全年生效</td>
+            </tr>
+            <tr>
+              <td class="name">圣诞节</td>
+              <td class="dash">—</td><td class="dash">—</td>
+              <td>苹果 x64</td>
+              <td class="trigger">12 月 25 日叠加发放</td>
+            </tr>
+            <tr>
+              <td class="name">深夜签到彩蛋</td>
+              <td class="dash">—</td><td class="dash">—</td>
+              <td>牛奶桶 x1</td>
+              <td class="trigger">22:30 后 / 03:00 前签到</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= VIP 签到 ================= -->
+    <section class="card" id="vip">
+      <h2 class="section-title">👑 VIP 签到奖励</h2>
+      <p class="section-desc">需要权限 <code>signin.reward.vip</code>，奖励约为普通玩家的 2 倍。</p>
+
+      <div class="table-wrap">
+        <table class="reward">
+          <thead>
+            <tr>
+              <th style="width:17%">档位</th>
+              <th style="width:9%">极简币</th>
+              <th style="width:9%">点券</th>
+              <th>物品奖励</th>
+              <th style="width:22%">触发条件</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="name">每日签到 <span class="badge badge-vip">VIP</span></td>
+              <td class="num">40</td><td class="num pt">6</td>
+              <td>铁锭 x10 + 金锭 x4</td>
+              <td class="trigger">每天签到</td>
+            </tr>
+            <tr>
+              <td class="name">补签 <span class="badge badge-vip">VIP</span></td>
+              <td class="num">20</td><td class="num pt">4</td>
+              <td>钻石 x2 + 金锭 x6 + 铁锭 x12</td>
+              <td class="trigger">使用补签卡</td>
+            </tr>
+            <tr>
+              <td class="name">连续 3 天 <span class="badge badge-vip">VIP</span></td>
+              <td class="num">100</td><td class="num pt">26</td>
+              <td>钻石 x6 + 金锭 x18 + 铁锭 x24</td>
+              <td class="trigger">连续签到满 3 天（覆盖每日）</td>
+            </tr>
+            <tr>
+              <td class="name">连续 7 天 <span class="badge badge-vip">VIP</span></td>
+              <td class="num">200</td><td class="num pt">20</td>
+              <td>钻石 x8 + <b style="color:#ffd479">附魔金苹果 x2</b></td>
+              <td class="trigger">连续签到满 7 天（额外叠加）</td>
+            </tr>
+            <tr>
+              <td class="name">累计 100 次 <span class="badge badge-vip">VIP</span></td>
+              <td class="num">10000</td><td class="dash">—</td>
+              <td class="dash">—</td>
+              <td class="trigger">总签到满 100 次</td>
+            </tr>
+            <tr>
+              <td class="name">圣诞节 <span class="badge badge-vip">VIP</span></td>
+              <td class="dash">—</td><td class="dash">—</td>
+              <td>苹果 x64</td>
+              <td class="trigger">12 月 25 日叠加发放</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= 每日在线奖励 ================= -->
+    <section class="card" id="ontime">
+      <h2 class="section-title">⏱️ 每日在线奖励</h2>
+      <p class="section-desc">游戏内输入 <code>/ymonlinerewards open</code> 打开面板，今日在线时长达标即可领取，每天重置。</p>
+
+      <div class="legend">
+        <span><i class="dot money"></i>极简币（金币）</span>
+        <span><i class="dot point"></i>点券</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="reward">
+          <thead>
+            <tr>
+              <th style="width:14%">档位</th>
+              <th style="width:16%">在线时长要求</th>
+              <th style="width:12%">极简币</th>
+              <th style="width:12%">点券</th>
+              <th>说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="name">A 档 <span class="badge badge-hot">基础</span></td>
+              <td class="trigger">15 分钟</td>
+              <td class="num">50</td><td class="num pt">1</td>
+              <td class="trigger">挂机 15 分钟即可领</td>
+            </tr>
+            <tr>
+              <td class="name">B 档</td>
+              <td class="trigger">30 分钟</td>
+              <td class="num">100</td><td class="num pt">2</td>
+              <td class="trigger">—</td>
+            </tr>
+            <tr>
+              <td class="name">C 档</td>
+              <td class="trigger">1 小时（60 分钟）</td>
+              <td class="num">250</td><td class="num pt">4</td>
+              <td class="trigger">—</td>
+            </tr>
+            <tr>
+              <td class="name">D 档</td>
+              <td class="trigger">2 小时（120 分钟）</td>
+              <td class="num">750</td><td class="num pt">10</td>
+              <td class="trigger">—</td>
+            </tr>
+            <tr>
+              <td class="name">E 档</td>
+              <td class="trigger">5 小时（300 分钟）</td>
+              <td class="num">1500</td><td class="num pt">20</td>
+              <td class="trigger">—</td>
+            </tr>
+            <tr>
+              <td class="name">F 档</td>
+              <td class="trigger">6 小时（360 分钟）</td>
+              <td class="num">2000</td><td class="num pt">30</td>
+              <td class="trigger">—</td>
+            </tr>
+            <tr>
+              <td class="name">G 档</td>
+              <td class="trigger">8 小时（480 分钟）</td>
+              <td class="num">3000</td><td class="num pt">45</td>
+              <td class="trigger">—</td>
+            </tr>
+            <tr>
+              <td class="name">H 档 <span class="badge badge-vip">终极</span></td>
+              <td class="trigger">12 小时（720 分钟）</td>
+              <td class="num">6000</td><td class="num pt">80</td>
+              <td class="trigger">全天在线可领</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= 礼包 ================= -->
+    <section class="card" id="dailyrewards">
+      <h2 class="section-title">🎁 每日 / 每周 / 每月礼包</h2>
+      <p class="section-desc">游戏内输入 <code>/reward</code> 打开礼包菜单领取。</p>
+
+      <div class="table-wrap">
+        <table class="reward">
+          <thead>
+            <tr>
+              <th style="width:14%">礼包</th>
+              <th style="width:13%">冷却</th>
+              <th style="width:9%">极简币</th>
+              <th style="width:9%">点券</th>
+              <th>物品奖励</th>
+              <th style="width:23%">高级档（金币点券 ×2，材料不变）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="name">每日礼包</td>
+              <td class="trigger">24 小时</td>
+              <td class="num">20</td><td class="num pt">3</td>
+              <td>铁锭 x5 + 金锭 x2</td>
+              <td class="num">40 极简币 + 6 点券</td>
+            </tr>
+            <tr>
+              <td class="name">每周礼包</td>
+              <td class="trigger">7 天</td>
+              <td class="num">40</td><td class="num pt">5</td>
+              <td>钻石 x4 + 绿宝石 x3</td>
+              <td class="num">80 极简币 + 10 点券</td>
+            </tr>
+            <tr>
+              <td class="name">每月礼包</td>
+              <td class="trigger">30 天</td>
+              <td class="num">150</td><td class="num pt">20</td>
+              <td>钻石 x12 + 绿宝石 x30 + 下界之星 x1</td>
+              <td class="num">300 极简币 + 40 点券</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= 说明 ================= -->
+    <section class="card">
+      <h2 class="section-title">💡 说明</h2>
+      <div class="tip-box">
+        <b>货币：</b>金币为「极简币」，点券通过 <code>/points</code> 查看，余额用 <code>/money</code> 查询。<br>
+        <b>高级礼包：</b>需对应 premium 权限才能领取，奖励为金币点券翻倍、材料不变。<br>
+        <b>VIP：</b>需权限 <code>signin.reward.vip</code>，可在 <code>/signin</code> 面板查看。<br>
+        <b>在线奖励：</b>每日在线时长达标即可领取，每天 0 点重置，用 <code>/ymonlinerewards open</code> 打开面板。<br>
+        <b>礼包冷却：</b>领取后需等待冷却结束才能再次领取，<code>/reward</code> 菜单会显示剩余时间。
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <p>{server_name} · {custom_english} —— 公益运营</p>
+      <p>奖励如有调整，以游戏内实际发放为准</p>
+    </footer>
+  </main>
+</body>
+</html>
