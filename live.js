@@ -74,15 +74,22 @@
   function loadPing() {
     return fetch(PING_URL + "?v=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
       if (!d) return;
+
       setText("server-status", d.online ? "在线" : "离线");
+
       if (d.players) {
-        setText("online", String(d.players.online));
-        setText("max", String(d.players.max));
-        renderPlayers((d.players.list || []).map(function (p) { return p.name; }));
+        setText("online_players", String(d.players.online));
+        setText("max_players", String(d.players.max));
+        if (d.players.list && d.players.list.length > 0) {
+          renderPlayers(d.players.list.map(function (p) { return p.name; }));
+        } else {
+          renderPlayers([]);
+        }
       } else {
         renderPlayers([]);
       }
-      if (d.motd && d.motd.clean) setText("motd", d.motd.clean.join(" "));
+
+      if (d.motd && d.motd.clean) setText("motd", d.motd.clean.join(" — "));
     }).catch(function () {});
   }
 
