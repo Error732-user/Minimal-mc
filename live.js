@@ -1,8 +1,4 @@
-/* 「极简 / Minimal」公益服 实时刷新脚本（GitHub Pages 静态版）
-   - 固定变量：data.json
-   - 在线人数/列表/状态：接口盒子 MC 查询 API
-   - 时间：本地 new Date()
-*/
+/* 「极简 / Minimal」公益服 实时刷新脚本（GitHub Pages 静态版） */
 (function () {
   "use strict";
 
@@ -40,6 +36,21 @@
     }
   }
 
+  function setStatus(isOnline) {
+    var statusNodes = document.querySelectorAll('[data-live="server-status"]');
+    for (var s = 0; s < statusNodes.length; s++) {
+      statusNodes[s].textContent = isOnline ? "在线" : "离线";
+      statusNodes[s].classList.toggle("status-online", isOnline);
+      statusNodes[s].classList.toggle("status-offline", !isOnline);
+    }
+  }
+
+  function setOfflineFallback() {
+    setStatus(false);
+    setText("online_players", "0");
+    renderPlayers([]);
+  }
+
   function applyStatic(vars) {
     if (!vars) return;
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
@@ -71,26 +82,26 @@
   }
 
   function loadPing() {
-    return fetch(PING_URL + "&_=" + Date.now()).then(function (r) { return r.json(); }).then(function (res) {
-      if (!res || res.code !== 200 || !res.data) return;
-      var d = res.data;
-
-      var statusNodes = document.querySelectorAll('[data-live="server-status"]');
-      for (var s = 0; s < statusNodes.length; s++) {
-        statusNodes[s].textContent = d.status ? "在线" : "离线";
-        statusNodes[s].classList.toggle("status-online", !!d.status);
-        statusNodes[s].classList.toggle("status-offline", !d.status);
-      }
-
-      if (d.players !== undefined) setText("online_players", String(d.players));
-      if (d.max_players !== undefined) setText("max_players", String(d.max_players));
-
-      if (d.players_sample && d.players_sample.length > 0) {
-        renderPlayers(d.players_sample.map(function (p) { return p.name; }));
-      } else {
-        renderPlayers([]);
-      }
-    }).catch(function () {});
+    return fetch(PING_URL + "&_=" + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || res.code !== 200 || !res.data) {
+          setOfflineFallback();
+          return;
+        }
+        var d = res.data;
+        setStatus(!!d.status);
+        if (d.players !== undefined) setText("online_players", String(d.players));
+        if (d.max_players !== undefined) setText("max_players", String(d.max_players));
+        if (d.players_sample && d.players_sample.length > 0) {
+          renderPlayers(d.players_sample.map(function (p) { return p.name; }));
+        } else {
+          renderPlayers([]);
+        }
+      })
+      .catch(function () {
+        setOfflineFallback();
+      });
   }
 
   loadStatic();
