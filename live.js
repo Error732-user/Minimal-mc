@@ -3,7 +3,7 @@
   "use strict";
 
   var PING_URL = "https://cn.apihz.cn/api/fun/mcserver.php?id=10024693&key=e8423d5f8f20da1695ade08fc283e884&host=play.minimal.abrdns.com&port=25885&xy=0";
-  var REFRESH_MS = 5000;
+  var REFRESH_MS = 15000;
   var TICK_MS = 1000;
 
   function setText(key, value) {
