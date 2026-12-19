@@ -1,12 +1,12 @@
 /* 「极简 / Minimal」公益服 实时刷新脚本（GitHub Pages 静态版）
    - 固定变量：data.json
-   - 在线人数/列表/状态：Cloudflare Worker 代理 SLP Ping
+   - 在线人数/列表/状态：接口盒子 MC 查询 API
    - 时间：本地 new Date()
 */
 (function () {
   "use strict";
 
-  var PING_URL = "https://patient-poetry-1c8a.2456308376.workers.dev";
+  var PING_URL = "https://cn.apihz.cn/api/fun/mcserver.php?id=10024693&key=e8423d5f8f20da1695ade08fc283e884&host=play.minimal.abrdns.com&port=25885&xy=0";
   var REFRESH_MS = 5000;
   var TICK_MS = 1000;
 
@@ -40,7 +40,6 @@
     }
   }
 
-  // 替换 {var} 文本节点和属性里的占位符
   function applyStatic(vars) {
     if (!vars) return;
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
@@ -72,24 +71,20 @@
   }
 
   function loadPing() {
-    return fetch(PING_URL + "?v=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d) return;
+    return fetch(PING_URL + "&_=" + Date.now()).then(function (r) { return r.json(); }).then(function (res) {
+      if (!res || res.code !== 200 || !res.data) return;
+      var d = res.data;
 
-      setText("server-status", d.online ? "在线" : "离线");
+      setText("server-status", d.status ? "在线" : "离线");
 
-      if (d.players) {
-        setText("online_players", String(d.players.online));
-        setText("max_players", String(d.players.max));
-        if (d.players.list && d.players.list.length > 0) {
-          renderPlayers(d.players.list.map(function (p) { return p.name; }));
-        } else {
-          renderPlayers([]);
-        }
+      if (d.players !== undefined) setText("online_players", String(d.players));
+      if (d.max_players !== undefined) setText("max_players", String(d.max_players));
+
+      if (d.players_sample && d.players_sample.length > 0) {
+        renderPlayers(d.players_sample.map(function (p) { return p.name; }));
       } else {
         renderPlayers([]);
       }
-
-      if (d.motd && d.motd.clean) setText("motd", d.motd.clean.join(" — "));
     }).catch(function () {});
   }
 
