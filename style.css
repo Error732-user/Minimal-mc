@@ -313,14 +313,22 @@ a:hover { text-decoration: underline; }
 }
 .modal-title { font-size: 18px; font-weight: 700; }
 .modal-actions { display: flex; align-items: center; gap: 10px; }
+
+/* 管理公告：小泡泡按钮 */
 .modal-link {
-  background: none;
-  border: none;
-  color: #7dd3fc;
-  font-size: 13px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #9ee6ff;
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 12px;
   cursor: pointer;
 }
-.modal-link:hover { text-decoration: underline; }
+.modal-link:hover {
+  background: rgba(56, 189, 248, 0.2);
+  text-decoration: none;
+}
+
 .modal-close {
   background: none;
   border: none;
@@ -353,7 +361,14 @@ a:hover { text-decoration: underline; }
 }
 .announce-item .ann-actions button:hover { background: rgba(56, 189, 248, 0.2); }
 
-/* 登录 / 编辑表单 */
+/* 登录 / 编辑表单与列表分隔 */
+#announceLogin,
+#announceEditor {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(148, 172, 196, 0.14);
+}
+
 .login-row {
   display: flex;
   flex-direction: column;
