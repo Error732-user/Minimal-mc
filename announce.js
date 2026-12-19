@@ -28,12 +28,12 @@
     document.body.style.overflow = "hidden";
     loadAnnouncements();
   }
+
   function closeModal() {
     modal.hidden = true;
     document.body.style.overflow = "";
     loginBox.hidden = true;
     editorBox.hidden = true;
-    listBox.hidden = false;
     editingId = null;
   }
 
@@ -165,10 +165,10 @@
     });
   }
 
+  // 点管理公告：在原弹窗内展开登录区，不隐藏列表
   adminBtn.addEventListener("click", function () {
     if (sessionStorage.getItem("adminPass")) {
       editorBox.hidden = false;
-      listBox.hidden = false;
       loginBox.hidden = true;
       return;
     }
