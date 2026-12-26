@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN" data-street-ui data-page="guild">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>公会系统 - YMZ-云梦泽小镇</title>
+  <meta name="description" content="YMZ-云梦泽小镇 服务器公会">
+  <link rel="stylesheet" href="./styles/site.css">
+  <link rel="stylesheet" href="./assets/street/theme.css">
+  <link rel="stylesheet" href="./assets/street/polish.css">
+  <script defer src="./assets/street/start.js"></script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header" data-header>
+      <a class="brand" href="./index.html" aria-label="返回首页">
+        <span class="brand-mark">YMZ</span>
+        <span><strong>YMZ-云梦泽小镇</strong><small>Minecraft Server</small></span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-label="打开导航" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="site-nav" data-nav>
+        <a href="./index.html">首页</a>
+        <a href="./gongao.html">公告</a>
+        <a href="./yijiantill.html">反馈追踪</a>
+        <a href="./map_art.html">地图画</a>
+        <a href="./recharge.html">充值</a>
+        <a href="./landmark.html">地标</a>
+        <a href="./guild.html" aria-current="page">公会</a>
+        <a href="./launcher.html">下载</a>
+        <a href="./wiki/index.html">WIKI</a>
+      </nav>
+      <div class="user-nav"><a href="login.html" class="nav-login-btn">登录</a></div>
+    </header>
+
+    <main>
+      <section class="hero" style="min-height: 400px; padding-top: 160px; padding-bottom: 80px;">
+        <div class="hero-media" aria-hidden="true"><img src="https://api.mtyqx.cn/api/random.php" alt=""></div>
+        <div class="surface-light" aria-hidden="true"></div>
+        <div class="wave-layer wave-a" aria-hidden="true"></div>
+        <div class="wave-layer wave-b" aria-hidden="true"></div>
+        <div class="hero-content section-reveal">
+          <p class="eyebrow">公会系统</p>
+          <h1>服务器公会</h1>
+          <p>查看云梦泽小镇的所有公会和成员信息</p>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <!-- 公会列表 -->
+        <div id="guild-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;">
+          <div style="text-align:center;padding:40px;color:var(--muted);">加载中...</div>
+        </div>
+
+        <!-- 成员面板（点击公会后显示） -->
+        <div id="member-panel" style="display:none;margin-top:40px;">
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;">
+            <button id="btn-back-guild" type="button" style="padding:10px 20px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;border-radius:8px;transition:all 0.3s ease;">← 返回</button>
+            <h2 id="member-title" style="margin:0;font-size:20px;font-weight:800;color:var(--ink);"></h2>
+          </div>
+          <div id="member-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <strong>YMZ-云梦泽小镇</strong>
+      <span>公会系统</span>
+      <a href="./index.html">返回首页</a>
+    </footer>
+  </div>
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+  <script src="./scripts/main.js"></script>
+  <script>
+  (function(){
+    var API = 'http://103.39.66.85:45671';
+    var guildList = document.getElementById('guild-list');
+    var memberPanel = document.getElementById('member-panel');
+    var memberList = document.getElementById('member-list');
+    var memberTitle = document.getElementById('member-title');
+
+    // MC颜色代码映射
+    var mcColors = {
+      '0':'#000000','1':'#0000AA','2':'#00AA00','3':'#00AAAA',
+      '4':'#AA0000','5':'#AA00AA','6':'#FFAA00','7':'#AAAAAA',
+      '8':'#555555','9':'#5555FF','a':'#55FF55','b':'#55FFFF',
+      'c':'#FF5555','d':'#FF55FF','e':'#FFFF55','f':'#FFFFFF'
+    };
+
+    // 解析MC颜色代码为HTML
+    function parseMcColor(text) {
+      var result = '';
+      var i = 0;
+      var currentColor = null;
+      while (i < text.length) {
+        if (text[i] === '&' && i+1 < text.length) {
+          var code = text[i+1].toLowerCase();
+          if (mcColors[code]) {
+            currentColor = mcColors[code];
+            i += 2;
+            continue;
+          } else if ('klmnor'.indexOf(code) >= 0) {
+            if (code === 'r') currentColor = null;
+            i += 2;
+            continue;
+          }
+        }
+        if (currentColor) {
+          result += '<span style="color:'+currentColor+'">'+text[i]+'</span>';
+        } else {
+          result += text[i];
+        }
+        i++;
+      }
+      return result;
+    }
+
+    // 去除颜色代码的纯文本
+    function stripMcColor(text) {
+      return text.replace(/&[0-9a-fk-or]/gi, '');
+    }
+
+    // 职位映射
+    var roleMap = {1:'👑 会长', 2:'⭐ 副会长', 3:'💎 精英', 4:'👤 成员'};
+    var roleBadge = {1:'badge-resolved', 2:'badge-suggestion', 3:'badge-pending', 4:''};
+
+    // 加载公会列表
+    function loadGuilds(){
+      guildList.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted);font-size:14px;">⏳ 正在加载公会数据...</div>';
+      fetch(API + '/api/guilds')
+        .then(function(r){return r.json();})
+        .then(function(data){
+          if(!data.length){guildList.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted);">暂无公会数据</div>';return;}
+          // 按等级和活跃度排序
+          data.sort(function(a,b){return b.level-a.level || b.prosperity-a.prosperity;});
+          guildList.innerHTML = data.map(function(g){
+            var date = new Date(g.createTime).toLocaleDateString();
+            var name = parseMcColor(g.guildName);
+            var plainName = stripMcColor(g.guildName);
+            function shortNum(n){if(n>=100000000)return(n/100000000).toFixed(1)+'亿';if(n>=10000)return(n/10000).toFixed(1)+'万';return n.toLocaleString();}
+            return '<div class="guild-card" data-id="'+g.id+'" data-name="'+plainName+'" style="padding:28px;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.35);border-radius:20px;cursor:pointer;transition:all 0.4s var(--ease-out);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);overflow:hidden;">'
+              +'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">'
+              +'<h3 style="margin:0;font-size:17px;font-weight:800;color:var(--ink);line-height:1.4;word-break:break-word;min-width:0;flex:1;">'+name+'</h3>'
+              +'<span style="flex-shrink:0;display:inline-flex;height:26px;align-items:center;padding:0 12px;background:var(--ink);color:#fff;font-size:11px;font-weight:800;border-radius:13px;">Lv.'+g.level+'</span>'
+              +'</div>'
+              +(g.description?'<p style="margin:0 0 16px;font-size:12px;color:var(--muted);line-height:1.6;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">'+g.description+'</p>':'')
+              +'<div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px;">'
+              +'<span style="padding:6px 12px;background:rgba(255,255,255,0.4);border-radius:8px;white-space:nowrap;"><b style="color:var(--ink);">'+g.memberCount+'</b> <span style="color:var(--muted);">成员</span></span>'
+              +'<span style="padding:6px 12px;background:rgba(255,255,255,0.4);border-radius:8px;white-space:nowrap;"><b style="color:var(--ink);">'+shortNum(g.prosperity)+'</b> <span style="color:var(--muted);">活跃</span></span>'
+              +'<span style="padding:6px 12px;background:rgba(255,255,255,0.4);border-radius:8px;white-space:nowrap;"><b style="color:var(--water-deep);">'+shortNum(g.money)+'</b> <span style="color:var(--muted);">资金</span></span>'
+              +'</div>'
+              +(g.creator?'<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.3);font-size:11px;color:var(--muted);">👑 '+g.creator+' · '+date+'</div>':'<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.3);font-size:11px;color:var(--muted);">📅 '+date+'</div>')
+              +'</div>';
+          }).join('');
+
+          document.querySelectorAll('.guild-card').forEach(function(card){
+            card.addEventListener('click',function(){
+              loadMembers(this.dataset.id, this.dataset.name);
+            });
+          });
+        })
+        .catch(function(){
+          guildList.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:60px;color:#991b1b;">❌ 公会数据加载失败，请稍后刷新页面</div>';
+        });
+    }
+
+    // 加载公会成员
+    function loadMembers(guildId, guildName){
+      guildList.style.display='none';
+      memberPanel.style.display='block';
+      memberTitle.textContent = guildName + ' · 成员列表';
+      memberList.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);">⏳ 加载成员...</div>';
+
+      fetch(API + '/api/guilds/'+guildId+'/members')
+        .then(function(r){return r.json();})
+        .then(function(data){
+          if(!data.length){memberList.innerHTML='<p style="text-align:center;padding:40px;color:var(--muted);">该公会暂无成员数据</p>';return;}
+          data.sort(function(a,b){return (a.role||99)-(b.role||99) || (b.contribution||0)-(a.contribution||0);});
+          memberList.innerHTML = '<div style="display:grid;gap:10px;">'
+            +data.map(function(m,i){
+              var role = roleMap[m.role]||'👤 成员';
+              return '<div style="display:flex;align-items:center;gap:16px;padding:16px 20px;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.35);border-radius:14px;backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);transition:all 0.3s ease;">'
+                +'<img src="https://minotar.net/avatar/'+m.playerName+'/40" style="width:40px;height:40px;border-radius:10px;flex-shrink:0;" alt="">'
+                +'<div style="flex:1;min-width:0;">'
+                +'<div style="font-size:15px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+m.playerName+'</div>'
+                +'<div style="font-size:11px;color:var(--muted);margin-top:2px;">'+role+'</div>'
+                +'</div>'
+                +'<div style="text-align:right;flex-shrink:0;">'
+                +'<div style="font-size:18px;font-weight:900;color:var(--water-deep);">'+(m.contribution||0).toLocaleString()+'</div>'
+                +'<div style="font-size:10px;color:var(--muted);">贡献</div>'
+                +'</div>'
+                +'</div>';
+            }).join('')
+            +'</div>';
+        })
+        .catch(function(){
+          memberList.innerHTML='<p style="text-align:center;padding:40px;color:#991b1b;">❌ 成员数据加载失败</p>';
+        });
+    }
+
+    document.getElementById('btn-back-guild').addEventListener('click',function(){
+      memberPanel.style.display='none';
+      guildList.style.display='grid';
+    });
+
+    loadGuilds();
+  })();
+  </script>
+</body>
+</html>

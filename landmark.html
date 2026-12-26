@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN" data-street-ui data-page="landmark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>地标申请 - YMZ-云梦泽小镇</title>
+  <meta name="description" content="YMZ-云梦泽小镇 建筑地标申请">
+  <link rel="stylesheet" href="./styles/site.css">
+  <link rel="stylesheet" href="./assets/street/theme.css">
+  <link rel="stylesheet" href="./assets/street/polish.css">
+  <script defer src="./assets/street/start.js"></script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header" data-header>
+      <a class="brand" href="./index.html" aria-label="返回首页">
+        <span class="brand-mark">YMZ</span>
+        <span><strong>YMZ-云梦泽小镇</strong><small>Minecraft Server</small></span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-label="打开导航" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="site-nav" data-nav>
+        <a href="./index.html">首页</a>
+        <a href="./gongao.html">公告</a>
+        <a href="./yijiantill.html">反馈追踪</a>
+        <a href="./map_art.html">地图画</a>
+        <a href="./recharge.html">充值</a>
+        <a href="./landmark.html" aria-current="page">地标</a>
+        <a href="./guild.html">公会</a>
+        <a href="./launcher.html">下载</a>
+        <a href="./wiki/index.html">WIKI</a>
+      </nav>
+      <div class="user-nav"><a href="login.html" class="nav-login-btn">登录</a></div>
+    </header>
+
+    <main>
+      <section class="hero" style="min-height: 400px; padding-top: 160px; padding-bottom: 80px;">
+        <div class="hero-media" aria-hidden="true"><img src="https://api.mtyqx.cn/api/random.php" alt=""></div>
+        <div class="surface-light" aria-hidden="true"></div>
+        <div class="wave-layer wave-a" aria-hidden="true"></div>
+        <div class="wave-layer wave-b" aria-hidden="true"></div>
+        <div class="hero-content section-reveal">
+          <p class="eyebrow">建筑展示</p>
+          <h1>地标申请</h1>
+          <p>申请将你的建筑列为服务器标志性地标，审核通过后展示在首页</p>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start;">
+
+          <!-- 左：申请表单 -->
+          <div class="ocean-form" style="max-width: none; margin: 0; padding: 36px; animation: none;">
+            <h2 style="font-size: 22px;">提交申请</h2>
+            <p class="form-desc">填写以下信息，管理员审核通过后将在首页展示你的地标</p>
+
+            
+            <form method="POST" action="" enctype="multipart/form-data">
+              <input type="hidden" name="csrf_token" value="92a13ea076e669deb25d185c02c3846613002e48b5a8317e598cf0b01dd772cc">
+                              <div class="login-required-notice">
+                  <p>请先登录后再提交申请</p>
+                  <a href="./login.html">前往登录</a>
+                </div>
+                          </form>
+          </div>
+
+          <!-- 右：已通过的地标 -->
+          <div>
+            <p class="eyebrow">已认证地标</p>
+            <h2 style="font-size: 22px; font-weight: 900; color: var(--ink); margin: 8px 0 24px;">标志性建筑</h2>
+
+                          <div style="display: grid; gap: 16px;">
+                                  <div style="padding: 20px; background: rgba(255,255,255,0.6); border: 1px solid var(--line); transition: all 0.3s ease;">
+                    <strong style="font-size: 16px; color: var(--ink); display: block;">小鸟游六花</strong>
+                    <div style="margin-top: 8px; font-size: 13px; color: var(--muted); display: flex; gap: 16px;">
+                      <span>领地: j</span>
+                      <span>建筑师: jjnzm_3</span>
+                    </div>
+                  </div>
+                              </div>
+                      </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <strong>YMZ-云梦泽小镇</strong>
+      <span>地标申请</span>
+      <a href="./index.html">返回首页</a>
+    </footer>
+  </div>
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+  <script src="./scripts/main.js"></script>
+</body>
+</html>
