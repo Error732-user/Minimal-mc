@@ -3,7 +3,7 @@
   「极简 / Minimal」公益服 官网首页
   固定变量由 data.json 提供，实时数据由 live.js 更新
 //-->
-<html lang="zh-CN">
+<html lang="zh-CN" data-street-ui data-page="index">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,126 +11,197 @@
   <meta name="description" content="{motd}">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="home.css">
 </head>
 <body>
-  <div class="bg-glow glow-1"></div>
-  <div class="bg-glow glow-2"></div>
-
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-dot"></span>
-      <span class="brand-name">{server_name}</span>
-      <span class="brand-en">{custom_english}</span>
-    </div>
-    <nav class="topnav">
-      <a href="#status">服务器状态</a>
-      <a href="#players">在线玩家</a>
-      <a href="rewards.html">奖励总览</a>
-      <a href="#join">加入我们</a>
-      <a href="javascript:void(0)" id="announceBtn">公告</a>
-    </nav>
-  </header>
-
-  <main class="page">
-
-    <!-- ================= Hero ================= -->
-    <section class="hero card">
-      <p class="hero-tag">公益服务器 · 免费游玩</p>
-      <h1 class="hero-title" data-live="server_name">{server_name}</h1>
-      <p class="hero-motd" data-live="motd">{motd}</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#join">立即加入</a>
-        <a class="btn btn-ghost" href="#status">查看状态</a>
-        <a class="btn btn-ghost" href="rewards.html">🎁 奖励总览</a>
+  <div class="site-shell">
+    <!-- ================= Header ================= -->
+    <header class="site-header" data-header>
+      <div class="header-inner">
+        <a class="brand" href="./index.html" aria-label="返回首页">
+          <span class="brand-mark">MM</span>
+          <span><strong>{server_name}</strong><small>{custom_english} · Minecraft Server</small></span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-label="打开导航" aria-expanded="false"><span></span><span></span><span></span></button>
+        <nav class="site-nav" data-nav>
+          <a href="./index.html" aria-current="page">首页</a>
+          <a href="#status">服务器状态</a>
+          <a href="#players">在线玩家</a>
+          <a href="rewards.html">奖励总览</a>
+          <a href="download.html">客户端下载</a>
+          <a href="#join">加入我们</a>
+          <button type="button" class="nav-cta" id="announceBtn">公告</button>
+        </nav>
       </div>
-      <p class="hero-note">{custom_notice}</p>
-    </section>
+    </header>
 
-    <!-- ================= 状态 ================= -->
-    <section class="card" id="status">
-      <h2 class="section-title">服务器状态</h2>
-      <p class="section-desc">数据每 15 秒自动刷新，无需手动刷新页面。</p>
+    <main>
+      <!-- ================= Hero ================= -->
+      <section class="hero">
+        <div class="hero-media" aria-hidden="true">
+          <img src="https://api.mtyqx.cn/api/random.php" alt="">
+        </div>
+        <div class="wave-layer wave-a" aria-hidden="true"></div>
+        <div class="wave-layer wave-b" aria-hidden="true"></div>
 
-      <div class="stat-grid">
-        <div class="stat">
-          <span class="stat-label">当前在线</span>
-          <span class="stat-value accent"><b data-live="online_players">0</b></span>
-          <span class="stat-sub">当前在服人数</span>
+        <div class="hero-inner">
+          <div class="hero-content section-reveal">
+            <p class="eyebrow">Minecraft Java Edition Server</p>
+            <h1 data-live="server_name">{server_name}</h1>
+            <p class="hero-lead" data-live="motd">{motd}</p>
+            <p class="hero-note">{custom_notice}</p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-copy" data-copy-server data-address="{mc_address}">
+                <span>复制服务器地址</span>
+                <strong>{mc_address}</strong>
+              </button>
+              <a class="btn btn-primary" href="https://qm.qq.com/q/ZgFp8s8foQ" target="_blank" rel="noopener">加入 QQ 群 {custom_qq-group}</a>
+            </div>
+            <div class="hero-actions" style="margin-top: 0;">
+              <a class="btn btn-ghost" href="#status">查看实时状态</a>
+              <a class="btn btn-sand" href="rewards.html">🎁 奖励总览</a>
+              <a class="btn btn-ghost" href="download.html">客户端下载</a>
+            </div>
+          </div>
+
+          <aside class="tide-board section-reveal" id="status">
+            <span>服务器在线</span>
+            <strong><b data-live="online_players">0</b><small>/</small><b data-live="max_players">-</b></strong>
+            <dl>
+              <div><dt>状态</dt><dd><b data-live="server-status">-</b></dd></div>
+              <div><dt>版本</dt><dd>{custom_version}</dd></div>
+              <div><dt>地址</dt><dd>{mc_address}</dd></div>
+              <div><dt>白名单</dt><dd data-live="whitelist">{whitelist}</dd></div>
+              <div><dt>时间</dt><dd><span data-live="date">{date}</span> <span data-live="time">{time}</span></dd></div>
+            </dl>
+            <p class="tide-foot">数据每 15 秒自动刷新 · 网页地址 <a href="{website_url}">{website_url}</a></p>
+          </aside>
         </div>
-        <div class="stat">
-          <span class="stat-label">服务器状态</span>
-          <span class="stat-value" data-live="server-status">-</span>
-          <span class="stat-sub">当前服务器运行状态</span>
+      </section>
+
+      <!-- ================= Online Players ================= -->
+      <section class="marina-line section-reveal" id="players">
+        <div class="container">
+          <span class="marina-label">在线玩家</span>
+          <ul class="player-list" id="player-list"></ul>
+          <p class="player-empty" id="player-empty" hidden>现在还没有人在线，来做第一个吧。</p>
         </div>
-        <div class="stat">
-          <span class="stat-label">当前时间</span>
-          <span class="stat-value small" data-live="time">{time}</span>
-          <span class="stat-sub"><span data-live="date">{date}</span></span>
+      </section>
+
+      <!-- ================= Features ================= -->
+      <section class="voyage-section section-reveal" id="info">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">为什么选择我们</p>
+            <h2 class="section-title">服务器特性</h2>
+            <p class="section-desc">生存 · 养老 · PVP · 生电，按自己的节奏享受 Minecraft</p>
+          </div>
+          <div class="route-map">
+            <article class="route-item">
+              <span>01</span>
+              <h3>休闲养老</h3>
+              <p>没有内卷没有压力，按自己的节奏建造、种田、钓鱼，享受慢生活</p>
+            </article>
+            <article class="route-item">
+              <span>02</span>
+              <h3>生存与 PVP</h3>
+              <p>经典生存玩法搭配 PVP 竞技，既能安心发育，也能切磋对抗</p>
+            </article>
+            <article class="route-item">
+              <span>03</span>
+              <h3>生电玩法</h3>
+              <p>红石与自动化不受限制，从简单农场到大型工程，尽情释放创造力</p>
+            </article>
+            <article class="route-item">
+              <span>04</span>
+              <h3>公益运营</h3>
+              <p>公益服长期开放，免费游玩，不设付费门槛</p>
+            </article>
+            <article class="route-item">
+              <span>05</span>
+              <h3>奖励丰富</h3>
+              <p>签到与每日礼包奖励一目了然，上线即领，助力开局</p>
+            </article>
+            <article class="route-item">
+              <span>06</span>
+              <h3>玩家社区</h3>
+              <p>活跃的 QQ 群与反馈通道，组队探险、邻里互助，一起玩才有意思</p>
+            </article>
+          </div>
         </div>
-        <div class="stat">
-          <span class="stat-label">服务端版本</span>
-          <span class="stat-value small">{custom_version}</span>
-          <span class="stat-sub">白名单：<b data-live="whitelist">{whitelist}</b></span>
+      </section>
+
+      <!-- ================= Intro ================= -->
+      <section class="harbor-section section-reveal">
+        <div class="container harbor-inner">
+          <div class="harbor-copy">
+            <p class="eyebrow">服务器介绍</p>
+            <h2>关于 {server_name}</h2>
+            <p>{motd}</p>
+            <p>{custom_notice}</p>
+            <p>{custom_welcome}，公益运营，长期开放，欢迎加入 QQ 群 {custom_qq-group} 一起玩。</p>
+          </div>
+          <div class="harbor-card">
+            <h3>服务器速览</h3>
+            <div class="harbor-facts">
+              <div><span>服务器地址</span><strong>{mc_address}</strong></div>
+              <div><span>支持版本</span><strong>{custom_version}</strong></div>
+              <div><span>白名单</span><strong data-live="whitelist">{whitelist}</strong></div>
+              <div><span>QQ 交流群</span><strong>{custom_qq-group}</strong></div>
+              <div><span>官方网站</span><strong>{website_url}</strong></div>
+              <div><span>运营方式</span><strong>公益 · 免费游玩</strong></div>
+            </div>
+          </div>
         </div>
+      </section>
+
+      <!-- ================= Join Steps ================= -->
+      <section class="bottle-section section-reveal" id="join">
+        <div class="container bottle-inner">
+          <div class="bottle-copy">
+            <p class="eyebrow">加入服务器</p>
+            <h2>入服步骤</h2>
+            <ol>
+              <li><strong>确认版本</strong><p>准备 Minecraft Java 版 <code>{custom_version}</code>，还没有客户端可前往 <a href="download.html" style="color: var(--water-deep); font-weight: 700;">客户端下载</a></p></li>
+              <li><strong>复制服务器地址</strong><p>在多人游戏里添加服务器，地址填写 <code>{mc_address}</code></p></li>
+              <li><strong>加入 QQ 群</strong><p>加入 <code>{custom_qq-group}</code> 获取帮助、查看 <a href="rewards.html" style="color: var(--water-deep); font-weight: 700;">奖励总览</a>，遇到问题可在群里反馈</p></li>
+            </ol>
+          </div>
+          <aside class="qr-panel">
+            <div class="qr-badge" aria-hidden="true">💬</div>
+            <strong>QQ 群: {custom_qq-group}</strong>
+            <p>{custom_welcome}</p>
+            <div class="community-links">
+              <a class="btn btn-primary" href="https://qm.qq.com/q/ZgFp8s8foQ" target="_blank" rel="noopener">加入 QQ 群</a>
+              <a class="btn btn-ghost" href="https://qm.qq.com/q/HrwzBTahis" target="_blank" rel="noopener">游玩反馈</a>
+              <a class="btn btn-sand" href="rewards.html">查看奖励</a>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= CTA ================= -->
+      <section class="content-section section-reveal">
+        <div class="container">
+          <p class="eyebrow">准备开玩？</p>
+          <h2>和我们一起建设极简世界</h2>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-copy-server data-address="{mc_address}">复制地址 {mc_address}</button>
+            <a class="btn btn-ghost" href="download.html">下载客户端</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span><strong>{server_name}</strong> · {custom_english} —— 公益运营</span>
+        <span>感谢所有技术员的支持 · <a href="#top" data-back-top>回到顶部</a></span>
       </div>
-
-      <p class="stat-time">网页地址 <a href="{website_url}">{website_url}</a></p>
-    </section>
-
-    <!-- ================= 玩家 ================= -->
-    <section class="card" id="players">
-      <h2 class="section-title">在线玩家</h2>
-      <p class="section-desc">当前在服务器里的冒险者们。</p>
-      <ul class="player-list" id="player-list"></ul>
-      <p class="player-empty" id="player-empty" hidden>现在还没有人在线，来做第一个吧。</p>
-    </section>
-
-    <!-- ================= 加入 ================= -->
-    <section class="card" id="join">
-      <h2 class="section-title">加入我们</h2>
-      <p class="section-desc">{custom_welcome}</p>
-
-      <div class="join-grid">
-        <div class="join-item">
-          <span class="join-label">Minecraft 服务器地址</span>
-          <code class="join-value">{mc_address}</code>
-        </div>
-        <div class="join-item">
-          <span class="join-label">游戏版本</span>
-          <code class="join-value">{custom_version}<a class="join-btn" href="download.html">客户端下载</a></code>
-        </div>
-        <div class="join-item">
-          <span class="join-label">QQ 交流群</span>
-          <code class="join-value">{custom_qq-group}<a class="join-btn" href="https://qm.qq.com/q/ZgFp8s8foQ" target="_blank" rel="noopener">点击入群</a></code>
-        </div>
-        <div class="join-item">
-          <span class="join-label">官方网站</span>
-          <code class="join-value">{website_url}</code>
-        </div>
-        <div class="join-item">
-          <span class="join-label">游玩反馈</span>
-          <code class="join-value">
-            遇到卡顿等问题？
-            <a class="join-btn" href="https://qm.qq.com/q/HrwzBTahis" target="_blank" rel="noopener">加入反馈</a>
-          </code>
-        </div>
-        <div class="join-item">
-          <span class="join-label">奖励总览</span>
-          <code class="join-value">
-            所有奖励一目了然
-            <a class="join-btn" href="rewards.html">查看奖励</a>
-          </code>
-        </div>
-      </div>
-
-      <p class="join-tip">进服后如遇权限、领地、卡顿等问题，请优先在 QQ 群反馈，管理员会尽快处理。</p>
-    </section>
-
-    <footer class="page-footer">
-      <p>{server_name} · {custom_english} —— 公益运营</p>
-      <p>感谢所有技术员的支持</p>
     </footer>
-  </main>
+  </div>
+
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
 
   <!-- 公告弹窗 -->
   <div class="modal-mask" id="announceModal" hidden>
@@ -183,6 +254,7 @@
     </div>
   </div>
 
+  <script src="home.js"></script>
   <script src="live.js"></script>
   <script src="announce.js"></script>
 </body>
